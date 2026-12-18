@@ -3,7 +3,7 @@
  * Opaque borrowed Khronos Vulkan 1.4 session module for patron_dxvk.
  *
  * Uses private, _Static_assert-verified Khronos Vulkan 1.4 C ABI PODs so
- * p_dxvk.dylib has zero compile-time dependency on external Vulkan SDK headers.
+ * dxvk.patron has zero compile-time dependency on external Vulkan SDK headers.
  * ZERO Apple frameworks, ZERO mutable globals, 100% Bellows memory & locks.
  */
 #include "p_dxvk_session.h"

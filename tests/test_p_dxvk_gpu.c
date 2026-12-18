@@ -1,12 +1,12 @@
 /*
  * Blacksmith/patrons/patron_dxvk/tests/test_p_dxvk_gpu.c
  * Real-boundary native host GPU verification for Kind #5:
- *   patron_dxvk (p_dxvk.dylib) over "vk.v1"'s borrowed Khronos Vulkan 1.4 bridge.
+ *   patron_dxvk (dxvk.patron) over "vk.v1"'s borrowed Khronos Vulkan 1.4 bridge.
  *
- * Links STRICTLY against libblacksmith_host.dylib (zero libpatrons.a, zero
- * libbs_ingress.a, zero libbs_vulkan_icd.dylib), dynamically loads p_dxvk.dylib
- * and p_vk.dylib in BOTH orders (p_dxvk before p_vk matching alphabetical Patrons/
- * scan, and p_vk before p_dxvk), verifies upgradeable "driver.d3d{9,10,11}" caps,
+ * Links STRICTLY against blacksmith.bsmith (zero libpatrons.a, zero
+ * libbs_ingress.a, zero blacksmith_vk_icd.bsmith), dynamically loads dxvk.patron
+ * and vk.patron in BOTH orders (dxvk.patron before vk.patron matching alphabetical Patrons/
+ * scan, and vk.patron before dxvk.patron), verifies upgradeable "driver.d3d{9,10,11}" caps,
  * fail-closed missing-runtime guards, DIP DxvkInstanceImportInfo handoff executing
  * real Vulkan 1.4 GPU work on the EXACT SAME bs_core_t, and refcounted re-borrow.
  */
@@ -363,7 +363,7 @@ static void test_suite_a_dxvk_before_vk(const char *dxvk_dylib, const char *vk_d
           r9 == BS_FORGE_OK && r10 == BS_FORGE_OK && r11 == BS_FORGE_OK &&
           c9.service_ptr == dxvk && c10.service_ptr == dxvk && c11.service_ptr == dxvk &&
           c11.priority == BS_CAP_PRIO_BUILTIN,
-          "D1 loaded p_dxvk.dylib first & published driver.d3d{9,10,11} at PRIO_BUILTIN");
+          "D1 loaded dxvk.patron first & published driver.d3d{9,10,11} at PRIO_BUILTIN");
     if (!dxvk) { bs_host_destroy(host); return; }
 
     p_dxvk_status_t st;
@@ -378,7 +378,7 @@ static void test_suite_a_dxvk_before_vk(const char *dxvk_dylib, const char *vk_d
 
     uint32_t vk_id = 0u;
     int vkrc = bs_host_load_plugin(host, vk_dylib, &vk_id);
-    CHECK(vkrc == BS_FORGE_OK && vk_id != 0u, "D2 loaded p_vk.dylib second rc=%d id=%u", vkrc, vk_id);
+    CHECK(vkrc == BS_FORGE_OK && vk_id != 0u, "D2 loaded vk.patron second rc=%d id=%u", vkrc, vk_id);
 
     (void)dxvk->get_status(dxvk->ctx, &st);
     CHECK(st.vk_bridge_ready == 1u && st.vk_session_active == 0u &&
@@ -566,10 +566,11 @@ static void test_suite_c_patrons_conf_authority(const char *dxvk_dylib, const ch
         hci.patrons_dir       = patrons_dir;
         bs_host_t *h2 = bs_host_create(&hci);
         CHECK(h2 != NULL &&
+              bs_host_is_patron_disabled(h2, "dxvk.patron") == 1 &&
               bs_host_is_patron_disabled(h2, "p_dxvk.dylib") == 1 &&
               bs_host_lookup_service(h2, "vk.v1") != NULL &&
               bs_host_lookup_service(h2, P_DXVK_SERVICE_NAME) == NULL,
-              "D8d patrons.conf -dxvk skips loading p_dxvk.dylib from Patrons/ dir (vk.v1 loaded)");
+              "D8d patrons.conf -dxvk skips loading dxvk.patron from Patrons/ dir (vk.v1 loaded)");
         if (h2) bs_host_destroy(h2);
         (void)bs_os_unlink(conf2);
     }
@@ -577,7 +578,7 @@ static void test_suite_c_patrons_conf_authority(const char *dxvk_dylib, const ch
 
 int main(int argc, char **argv) {
     if (argc < 3 || !argv[1] || !argv[2]) {
-        fprintf(stderr, "Usage: %s <path/to/p_dxvk.dylib> <path/to/p_vk.dylib> [patrons_dir]\n", argv[0]);
+        fprintf(stderr, "Usage: %s <path/to/dxvk.patron> <path/to/vk.patron> [patrons_dir]\n", argv[0]);
         return 2;
     }
     test_suite_a_dxvk_before_vk(argv[1], argv[2]);
