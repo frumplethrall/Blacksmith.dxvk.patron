@@ -225,6 +225,7 @@ static int dxvk_subsys_init(const bs_forge_services_v1_t *svc, void **out_ctx) {
         bs_mem_host_free(NULL, c);
         return BS_FORGE_ERR_NOMEM;
     }
+    p_dxvk_loader_set_config(c->loader, bs_forge_lookup_config_v1(svc));
 
     c->service.size                = (uint32_t)sizeof(c->service);
     c->service.abi_version         = P_DXVK_ABI_V1;

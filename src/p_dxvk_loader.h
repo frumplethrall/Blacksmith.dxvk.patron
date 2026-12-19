@@ -13,11 +13,14 @@
 #include <stdint.h>
 
 struct bs_nibbler;
+struct bs_forge_config_service_v1;
 
 typedef struct p_dxvk_loader p_dxvk_loader_t;
 
 p_dxvk_loader_t *p_dxvk_loader_create(struct bs_nibbler *nibbler);
 void             p_dxvk_loader_destroy(p_dxvk_loader_t *l);
+void             p_dxvk_loader_set_config(p_dxvk_loader_t *l,
+                                          const struct bs_forge_config_service_v1 *cfg);
 
 int   p_dxvk_loader_set_backend(p_dxvk_loader_t *l, const p_dxvk_backend_v1_t *backend_or_null);
 int   p_dxvk_loader_set_runtime_dir(p_dxvk_loader_t *l, const char *dir_path_or_null);

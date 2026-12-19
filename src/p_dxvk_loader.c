@@ -16,6 +16,7 @@
 #include "bs_bellows_lock.h"
 #include "bs_bellows_mem_ops.h"
 #include "bs_bellows_os.h"
+#include "bs_forge_config_contract.h"
 #include "bs_forge_runtime_contract.h"
 #include "bs_nibbler.h"
 
@@ -76,6 +77,7 @@ struct p_dxvk_loader {
     bs_os_dl_t               *unified_dl;
     const p_dxvk_backend_v1_t *unified_be;
     bs_os_dl_t               *split_dl[P_DXVK_API_COUNT];
+    const bs_forge_config_service_v1_t *config_svc;
     char                      runtime_dir[512];
 };
 
@@ -97,21 +99,11 @@ static int ldr_join_path(char *out, size_t cap, const char *dir, const char *fil
     return 1;
 }
 
-static int ldr_resolve_app_data_dir(char *out, size_t cap) {
-    const char *env_ad = bs_forge_env_path("BLACKSMITH_APP_DATA_DIR");
-    if (env_ad && env_ad[0]) {
-        size_t n = strlen(env_ad);
-        if (n + 1u <= cap) {
-            (void)bs_mem_copy(NULL, out, cap, env_ad, n);
-            out[n] = '\0';
-            return 1;
-        }
-    }
-    const char *home = bs_os_getenv("HOME");
-    if (home && home[0]) {
-        return ldr_join_path(out, cap, home, "Library/Application Support/Blacksmith");
-    }
-    return 0;
+void p_dxvk_loader_set_config(p_dxvk_loader_t *l, const bs_forge_config_service_v1_t *cfg) {
+    if (!l) return;
+    bs_lock_lock(&l->lock);
+    l->config_svc = cfg;
+    bs_lock_unlock(&l->lock);
 }
 
 static const p_dxvk_backend_v1_t *ldr_active_backend_locked(const p_dxvk_loader_t *l) {
@@ -180,12 +172,15 @@ static int ldr_discover_locked(p_dxvk_loader_t *l) {
     if (l->runtime_dir[0]) dirs[nd++] = l->runtime_dir;
     const char *env_dir = bs_forge_env_path("BLACKSMITH_DXVK_DIR");
     if (env_dir && env_dir[0]) dirs[nd++] = env_dir;
-    char app_data[512], app_pat_dir[640], app_rt_dir[640];
-    if (ldr_resolve_app_data_dir(app_data, sizeof(app_data))) {
-        if (ldr_join_path(app_pat_dir, sizeof(app_pat_dir), app_data, "Patrons/dxvk.patron/Contents/Frameworks")) {
+    char app_pat_dir[640], app_rt_dir[640];
+    if (l->config_svc && l->config_svc->vt && l->config_svc->vt->get_dir) {
+        const char *pbase = l->config_svc->vt->get_dir(l->config_svc->ctx, BS_CONFIG_DIR_PATRONS);
+        const char *fbase = l->config_svc->vt->get_dir(l->config_svc->ctx, BS_CONFIG_DIR_FORGE);
+        if (pbase && pbase[0] &&
+            ldr_join_path(app_pat_dir, sizeof(app_pat_dir), pbase, "dxvk.patron/Contents/Frameworks")) {
             dirs[nd++] = app_pat_dir;
         }
-        if (ldr_join_path(app_rt_dir, sizeof(app_rt_dir), app_data, "Runtime/dxvk")) {
+        if (fbase && fbase[0] && ldr_join_path(app_rt_dir, sizeof(app_rt_dir), fbase, "dxvk")) {
             dirs[nd++] = app_rt_dir;
         }
     }
