@@ -1,0 +1,30 @@
+{
+  "schema": "blacksmith.source.v1",
+  "kind": "patron",
+  "id": "dxvk",
+  "name": "DXVK (D3D9 / D3D10 / D3D11 over Vulkan)",
+  "description": "Runs Direct3D 9, 10, and 11 Windows games on top of Blacksmith's Vulkan 1.4 Patron with bundled 32-bit and 64-bit DXVK DLLs.",
+  "owner": "frumplethrall",
+  "repo": "frumplethrall/Blacksmith.dxvk.patron",
+  "homepage": "https://github.com/frumplethrall/Blacksmith.dxvk.patron",
+  "version": "0.1.1.0",
+  "abi_gen": 4,
+  "min_sdk_version": "0.4.0.0",
+  "provides": [
+    "driver.d3d9",
+    "driver.d3d10",
+    "driver.d3d11"
+  ],
+  "requires": [
+    "driver.vk"
+  ],
+  "assets": [
+    {
+      "role": "patron",
+      "filename": "dxvk.patron.zip",
+      "url": "https://github.com/frumplethrall/Blacksmith.dxvk.patron/releases/latest/download/dxvk.patron.zip",
+      "sha256": "",
+      "bytes": 0
+    }
+  ]
+}

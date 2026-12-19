@@ -55,7 +55,7 @@ static const char *const kUnifiedNames[2] = {
 
 static const char *const kDefaultDirs[2] = {
     "runtime/dxvk",
-    "/Applications/Blacksmith/Blacksmith.app/Contents/Resources/runtime/dxvk",
+    "/Applications/Blacksmith.app/Contents/Resources/runtime/dxvk",
 };
 
 enum dxvk_loader_kind {
@@ -95,6 +95,23 @@ static int ldr_join_path(char *out, size_t cap, const char *dir, const char *fil
     (void)bs_mem_copy(NULL, out + dn + (size_t)need_slash, cap - dn - (size_t)need_slash, file, fn);
     out[total] = '\0';
     return 1;
+}
+
+static int ldr_resolve_app_data_dir(char *out, size_t cap) {
+    const char *env_ad = bs_forge_env_path("BLACKSMITH_APP_DATA_DIR");
+    if (env_ad && env_ad[0]) {
+        size_t n = strlen(env_ad);
+        if (n + 1u <= cap) {
+            (void)bs_mem_copy(NULL, out, cap, env_ad, n);
+            out[n] = '\0';
+            return 1;
+        }
+    }
+    const char *home = bs_os_getenv("HOME");
+    if (home && home[0]) {
+        return ldr_join_path(out, cap, home, "Library/Application Support/Blacksmith");
+    }
+    return 0;
 }
 
 static const p_dxvk_backend_v1_t *ldr_active_backend_locked(const p_dxvk_loader_t *l) {
@@ -158,11 +175,20 @@ static int ldr_discover_locked(p_dxvk_loader_t *l) {
     const char *env_lib = bs_forge_env_path("BLACKSMITH_DXVK_NATIVE_LIB");
     if (env_lib && ldr_try_unified_path(l, env_lib)) return 1;
 
-    const char *dirs[4];
+    const char *dirs[6];
     uint32_t nd = 0u;
     if (l->runtime_dir[0]) dirs[nd++] = l->runtime_dir;
     const char *env_dir = bs_forge_env_path("BLACKSMITH_DXVK_DIR");
     if (env_dir && env_dir[0]) dirs[nd++] = env_dir;
+    char app_data[512], app_pat_dir[640], app_rt_dir[640];
+    if (ldr_resolve_app_data_dir(app_data, sizeof(app_data))) {
+        if (ldr_join_path(app_pat_dir, sizeof(app_pat_dir), app_data, "Patrons/dxvk.patron/Contents/Frameworks")) {
+            dirs[nd++] = app_pat_dir;
+        }
+        if (ldr_join_path(app_rt_dir, sizeof(app_rt_dir), app_data, "Runtime/dxvk")) {
+            dirs[nd++] = app_rt_dir;
+        }
+    }
     dirs[nd++] = kDefaultDirs[0];
     dirs[nd++] = kDefaultDirs[1];
 

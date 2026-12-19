@@ -18,11 +18,16 @@
 #include "bs_bellows_lock.h"
 #include "bs_bellows_mem_ops.h"
 #include "bs_forge_runtime_contract.h"
+#include "bs_forge_window_contract.h"
 #include "bs_nibbler.h"
 
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+
+#ifndef P_PATRON_VERSION_STR
+#define P_PATRON_VERSION_STR "0.1.1.0"
+#endif
 
 typedef struct p_dxvk_ctx {
     bs_forge_services_v1_t svc;
@@ -77,6 +82,13 @@ static int dxvk_ensure_backend_bound(p_dxvk_ctx_t *c) {
     } else {
         c->loader_holds_env = 1u;
         bs_lock_unlock(&c->lock);
+    }
+    const bs_forge_window_service_v1_t *win_svc = bs_forge_lookup_window_v1(&c->svc);
+    if (win_svc &&
+        win_svc->size >= (uint32_t)(offsetof(bs_forge_window_service_v1_t, set_active_patron) +
+                                    sizeof(win_svc->set_active_patron)) &&
+        win_svc->set_active_patron) {
+        win_svc->set_active_patron(win_svc->ctx, "dxvk", P_PATRON_VERSION_STR);
     }
     return P_DXVK_OK;
 }
