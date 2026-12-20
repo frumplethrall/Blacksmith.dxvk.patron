@@ -11,7 +11,7 @@ include $(subst $(_BS_SP),\$(_BS_SP),$(BLACKSMITH_SDK))/share/blacksmith-sdk.mk
 
 PATRON_NAME     := dxvk
 PATRON_TITLE    := DXVK (D3D9 / D3D10 / D3D11 over Vulkan)
-PATRON_VERSION  := 0.1.1.0
+PATRON_VERSION  := 0.1.1.1
 PATRON_PROVIDES := driver.d3d9,driver.d3d10,driver.d3d11
 PATRON_REQUIRES := driver.vk
 VK_PATRON ?= ../vk.patron/build/vk.patron
