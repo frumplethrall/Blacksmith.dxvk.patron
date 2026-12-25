@@ -57,4 +57,4 @@ All staged files revert to stock automatically on process exit.
 ## Licensing
 
 - **Blacksmith DXVK Patron (`frumplethrall/Blacksmith.dxvk.patron`):** [MIT License](LICENSE) — covers the Patron bundle wrapper, manifests, and build tooling.
-- **Upstream DXVK Binaries:** Redistributed unmodified from [doitsujin/dxvk](https://github.com/doitsujin/dxvk) under the **zlib License**.
+- **Upstream DXVK Binaries:** Redistributed unmodified from [doitsujin/dxvk](https://github.com/doitsujin/dxvk) under the **zlib/libpng License** (see [DXVK_LICENSE.txt](DXVK_LICENSE.txt)).
