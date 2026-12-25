@@ -2,7 +2,7 @@
 
 The **DXVK Patron (`dxvk.patron`)** runs **Direct3D 9, Direct3D 10, and Direct3D 11** Windows games on Apple Silicon by pairing upstream **DXVK** (both 64-bit and 32-bit Windows DLLs) with Blacksmith's Vulkan 1.4 Patron (`vk.patron`) — with zero external Vulkan loader or MoltenVK.
 
-- **Patron Version:** `0.1.1.1` (Minimum Blacksmith SDK: `0.4.1.0`, `sdk_abi = 1`)
+- **Patron Version:** `0.1.1.1` (Minimum Blacksmith SDK: `0.4.2.0`, `sdk_abi = 1`)
 - **Provides:** `driver.d3d9`, `driver.d3d10`, `driver.d3d11`
 - **Requires:** `driver.vk` ([Blacksmith.vk.patron](https://github.com/frumplethrall/Blacksmith.vk.patron))
 - **Category:** Graphics Driver *(Recommended)*
