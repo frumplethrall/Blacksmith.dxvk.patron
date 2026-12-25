@@ -78,13 +78,17 @@ $(ENTRY_OBJ): $(BS_SDK_ENTRY_C_MK) | $(OBJ)
 		-DBS_PATRON_META_STEM='"$(PATRON_NAME)"' -DBS_PATRON_META_TITLE='"$(PATRON_TITLE)"' \
 		-c "$<" -o $@
 
-$(BUNDLE_BIN): $(OBJS) $(ENTRY_OBJ) $(WINE_SENTINEL) $(WINE_CONF) $(BS_SDK_HOST_LIB_MK) | $(BUILD)
+$(BUNDLE_BIN): $(OBJS) $(ENTRY_OBJ) $(WINE_SENTINEL) $(WINE_CONF) $(BS_SDK_HOST_LIB_MK) LICENSE DXVK_LICENSE.txt | $(BUILD)
 	$(BS_CC) $(BS_PATRON_LDFLAGS) -o $(OBJ)/$(PATRON_NAME).bin $(OBJS) $(ENTRY_OBJ) "$(BS_SDK_HOST_LIB)"
 	"$(BS_SDK_PACK)" --name "$(PATRON_NAME)" --bin "$(OBJ)/$(PATRON_NAME).bin" --out "$(BUNDLE)" \
 		--title "$(PATRON_TITLE)" --version "$(PATRON_VERSION)" \
 		--min-sdk "$(BS_PATRON_MIN_SDK)" \
 		--provides "$(PATRON_PROVIDES)" --requires "$(PATRON_REQUIRES)" \
 		--wine-dir "$(WINE_DIR)" --wine-conf "$(WINE_CONF)"
+	@mkdir -p "$(BUNDLE)/Contents/Resources/licenses"
+	@cp LICENSE "$(BUNDLE)/Contents/Resources/licenses/PATRON_MIT_LICENSE.txt"
+	@cp DXVK_LICENSE.txt "$(BUNDLE)/Contents/Resources/licenses/DXVK_LICENSE.txt"
+	@codesign --force --sign - "$(BUNDLE)" >/dev/null 2>&1
 	@rm -f "$(OBJ)/$(PATRON_NAME).bin"
 
 audit: all
