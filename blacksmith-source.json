@@ -7,7 +7,7 @@
   "owner": "frumplethrall",
   "repo": "frumplethrall/Blacksmith.dxvk.patron",
   "homepage": "https://github.com/frumplethrall/Blacksmith.dxvk.patron",
-  "version": "0.1.1.1",
+  "version": "0.1.1.2",
   "abi_gen": 4,
   "min_sdk_version": "0.4.2.0",
   "provides": [

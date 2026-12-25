@@ -26,7 +26,7 @@
 #include <string.h>
 
 #ifndef P_PATRON_VERSION_STR
-#define P_PATRON_VERSION_STR "0.1.1.1"
+#define P_PATRON_VERSION_STR "0.1.1.2"
 #endif
 
 typedef struct p_dxvk_ctx {
